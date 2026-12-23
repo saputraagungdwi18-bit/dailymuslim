@@ -47,6 +47,9 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
     if (/already registered|already been registered/i.test(error.message)) {
       return { error: "Email ini sudah terdaftar. Silakan masuk.", fields };
     }
+    if (/rate limit/i.test(error.message)) {
+      return { error: "Terlalu banyak percobaan email. Tunggu beberapa menit, lalu coba lagi.", fields };
+    }
     // Saat development, tampilkan pesan asli dari Supabase agar penyebabnya mudah ditemukan.
     if (process.env.NODE_ENV !== "production") {
       console.error("[signUp] Supabase error:", error);
@@ -143,9 +146,13 @@ export async function requestPasswordReset(_prev: FormState, formData: FormData)
 
   // Tautan dari email kembali ke /auth/callback, lalu diteruskan ke halaman pilih kata sandi baru.
   const origin = await siteOrigin();
-  await supabase.auth.resetPasswordForEmail(email, {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${origin}/auth/callback?next=/reset-password`,
   });
+  // Batas kirim email tidak disembunyikan, supaya pengguna tahu emailnya belum terkirim.
+  if (error && /rate limit/i.test(error.message)) {
+    return { error: "Terlalu banyak permintaan email. Tunggu beberapa menit, lalu coba lagi.", fields };
+  }
 
   return {
     message: "Jika email itu terdaftar, tautan untuk membuat kata sandi baru sudah dikirim. Cek kotak masuk atau folder spam.",
