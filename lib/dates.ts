@@ -8,11 +8,32 @@ export function formatMasehi(date: Date): string {
   }).format(date);
 }
 
+// Nama bulan Hijriah dalam ejaan Indonesia. Intl id-ID tidak memakai nama ini untuk kalender Hijriah
+// (ia menampilkan nama bulan Masehi, misalnya "Juli" untuk Rajab), jadi namanya dipetakan sendiri.
+const BULAN_HIJRI = [
+  "Muharram",
+  "Safar",
+  "Rabiulawal",
+  "Rabiulakhir",
+  "Jumadilawal",
+  "Jumadilakhir",
+  "Rajab",
+  "Syakban",
+  "Ramadan",
+  "Syawal",
+  "Zulkaidah",
+  "Zulhijah",
+];
+
 export function formatHijri(date: Date): string {
-  return new Intl.DateTimeFormat("id-ID", {
-    calendar: "islamic-umalqura",
+  const parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
     day: "numeric",
-    month: "long",
+    month: "numeric",
     year: "numeric",
-  }).format(date);
+  }).formatToParts(date);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  const hari = get("day");
+  const bulan = get("month");
+  const tahun = get("year");
+  return `${hari} ${BULAN_HIJRI[bulan - 1]} ${tahun} H`;
 }
