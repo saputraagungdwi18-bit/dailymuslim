@@ -135,12 +135,6 @@ export function DoaView({ loggedIn }: { loggedIn: boolean }) {
                 </button>
               </div>
               {d.transliterasi && <p className="text-sm italic text-muted-foreground">{d.transliterasi}</p>}
-              {d.arti_en && (
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground">Arti (Inggris)</p>
-                  <p className="text-sm">{d.arti_en}</p>
-                </div>
-              )}
               <p className="text-xs text-muted-foreground">
                 {d.terjemahan_id ? d.terjemahan_id : "Terjemahan Indonesia belum tersedia."}
               </p>
