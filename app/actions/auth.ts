@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
+import { siteOrigin } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 import { SETUP_MESSAGE } from "@/lib/supabase/env";
 import type { FormState } from "@/lib/auth-types";
@@ -35,8 +35,8 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   const supabase = await createClient();
   if (!supabase) return { error: SETUP_MESSAGE, fields };
 
-  // Tautan konfirmasi kembali ke /auth/callback pada domain yang sedang dipakai.
-  const origin = (await headers()).get("origin") ?? "";
+  // Tautan konfirmasi kembali ke /auth/callback pada alamat aplikasi yang benar.
+  const origin = await siteOrigin();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
@@ -130,4 +130,45 @@ export async function updateProfile(_prev: FormState, formData: FormData): Promi
 
   revalidatePath("/", "layout");
   return { message: "Profil berhasil disimpan.", fields };
+}
+
+// Meminta tautan reset kata sandi. Respons selalu sama, agar tidak bisa dipakai untuk menebak email terdaftar.
+export async function requestPasswordReset(_prev: FormState, formData: FormData): Promise<FormState> {
+  const email = str(formData, "email");
+  const fields = { email };
+  if (!EMAIL_RE.test(email)) return { error: "Format email tidak valid.", fields };
+
+  const supabase = await createClient();
+  if (!supabase) return { error: SETUP_MESSAGE, fields };
+
+  // Tautan dari email kembali ke /auth/callback, lalu diteruskan ke halaman pilih kata sandi baru.
+  const origin = await siteOrigin();
+  await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${origin}/auth/callback?next=/reset-password`,
+  });
+
+  return {
+    message: "Jika email itu terdaftar, tautan untuk membuat kata sandi baru sudah dikirim. Cek kotak masuk atau folder spam.",
+    fields,
+  };
+}
+
+// Menyimpan kata sandi baru. Hanya berjalan jika pengguna sudah masuk lewat tautan reset.
+export async function setNewPassword(_prev: FormState, formData: FormData): Promise<FormState> {
+  const password = str(formData, "password");
+  const confirm = str(formData, "confirm");
+
+  if (password.length < 8) return { error: "Kata sandi minimal 8 karakter." };
+  if (password !== confirm) return { error: "Konfirmasi kata sandi tidak sama." };
+
+  const supabase = await createClient();
+  if (!supabase) return { error: SETUP_MESSAGE };
+
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return { error: "Tautan reset sudah tidak berlaku. Minta tautan baru dari halaman Lupa kata sandi." };
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: "Kata sandi gagal diubah. Coba lagi, atau minta tautan baru." };
+
+  redirect("/");
 }
