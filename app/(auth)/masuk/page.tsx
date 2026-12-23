@@ -4,15 +4,20 @@ import { LoginForm } from "@/components/auth/login-form";
 import { FormMessage } from "@/components/auth/form-message";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
 
-type SearchParams = Promise<{ next?: string; error?: string }>;
+type SearchParams = Promise<{ next?: string; error?: string; reset?: string }>;
 
 async function MasukContent({ searchParams }: { searchParams: SearchParams }) {
-  const { next, error } = await searchParams;
+  const { next, error, reset } = await searchParams;
   const configured = getSupabaseEnv() !== null;
-  return configured ? (
-    <LoginForm next={next} confirmError={error === "konfirmasi"} />
-  ) : (
-    <FormMessage error={SETUP_MESSAGE} />
+  return (
+    <>
+      {reset === "ok" && <FormMessage message="Kata sandi berhasil diganti. Silakan masuk dengan kata sandi baru." />}
+      {configured ? (
+        <LoginForm next={next} confirmError={error === "konfirmasi"} />
+      ) : (
+        <FormMessage error={SETUP_MESSAGE} />
+      )}
+    </>
   );
 }
 

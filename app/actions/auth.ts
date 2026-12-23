@@ -177,5 +177,7 @@ export async function setNewPassword(_prev: FormState, formData: FormData): Prom
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: "Kata sandi gagal diubah. Coba lagi, atau minta tautan baru." };
 
-  redirect("/");
+  // Keluar dari sesi reset, lalu minta masuk dengan kata sandi baru.
+  await supabase.auth.signOut();
+  redirect("/masuk?reset=ok");
 }

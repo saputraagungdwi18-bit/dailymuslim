@@ -1,13 +1,22 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
+import { isRecoveryToken } from "@/lib/auth-amr";
 
 // Rute yang boleh diakses tanpa login. Semua rute lain wajib login.
 const PUBLIC_PATHS = ["/masuk", "/daftar", "/auth/callback", "/jadwal", "/zikir", "/doa", "/offline", "/sw.js", "/manifest.webmanifest", "/lupa-sandi"];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const { response, user } = await updateSession(request);
+  const { response, user, accessToken } = await updateSession(request);
   const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));
+
+  // Sesi dari tautan reset: kata sandi baru harus dipilih dulu, sebelum bisa memakai aplikasi.
+  if (user && isRecoveryToken(accessToken) && pathname !== "/reset-password" && pathname !== "/auth/callback") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/reset-password";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
 
   if (!isPublic && !user) {
     const url = request.nextUrl.clone();
