@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { getSupabaseEnv, SETUP_MESSAGE } from "@/lib/supabase/env";
 import { LoginForm } from "@/components/auth/login-form";
 import { FormMessage } from "@/components/auth/form-message";
+import { InstallPrompt } from "@/components/pwa/install-prompt";
 
 type SearchParams = Promise<{ next?: string; error?: string }>;
 
@@ -22,6 +23,7 @@ export default function MasukPage({ searchParams }: { searchParams: SearchParams
       <Suspense fallback={<p className="text-sm text-muted-foreground">Memuat…</p>}>
         <MasukContent searchParams={searchParams} />
       </Suspense>
+      <InstallPrompt />
     </div>
   );
 }

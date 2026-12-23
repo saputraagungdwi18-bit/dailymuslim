@@ -72,11 +72,12 @@
 html,
 body {
   max-width: 100%;
-  overflow-x: hidden;
-  /* Tanpa efek memantul di tepi layar dan tanpa tarik-untuk-refresh, seperti aplikasi native. */
-  overscroll-behavior: none;
-  /* Hanya geser vertikal/horizontal; cubit-zoom dan ketuk-dua-kali-zoom dimatikan. */
-  touch-action: pan-x pan-y;
+  /* clip memotong geser horizontal tanpa membuat scroll vertikal terhambat (overflow hidden bisa mengganggu di Chrome Android). */
+  overflow-x: clip;
+  /* Tanpa geser menyamping yang memantul, tapi scroll vertikal tetap normal. */
+  overscroll-behavior-x: none;
+  /* Ketuk dua kali tidak memperbesar; cubit diatur oleh ZoomLock. */
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
