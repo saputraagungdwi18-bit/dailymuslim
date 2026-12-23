@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
 
 // Rute yang boleh diakses tanpa login. Semua rute lain wajib login.
-const PUBLIC_PATHS = ["/masuk", "/daftar", "/auth/callback", "/jadwal", "/zikir", "/offline", "/sw.js", "/manifest.webmanifest", "/lupa-sandi"];
+const PUBLIC_PATHS = ["/masuk", "/daftar", "/auth/callback", "/jadwal", "/zikir", "/doa", "/offline", "/sw.js", "/manifest.webmanifest", "/lupa-sandi"];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

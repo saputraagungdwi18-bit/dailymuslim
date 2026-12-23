@@ -24,9 +24,9 @@ export const KATEGORI_DOA: { id: KategoriDoa; label: string; tersedia: boolean }
   { id: "masuk_keluar_rumah", label: "Masuk dan keluar rumah", tersedia: false },
   { id: "sebelum_sesudah_makan", label: "Sebelum dan sesudah makan", tersedia: false },
   { id: "bepergian", label: "Bepergian", tersedia: false },
-  { id: "orang_tua", label: "Untuk orang tua", tersedia: false },
-  { id: "rezeki", label: "Memohon rezeki", tersedia: false },
-  { id: "perlindungan", label: "Memohon perlindungan", tersedia: false },
+  { id: "orang_tua", label: "Untuk orang tua", tersedia: true },
+  { id: "rezeki", label: "Memohon rezeki", tersedia: true },
+  { id: "perlindungan", label: "Memohon perlindungan", tersedia: true },
 ];
 
 export interface Doa {
@@ -120,5 +120,57 @@ export const DOA: Doa[] = [
     arti_en: "O Allah, I submit my soul unto You, and I entrust my affair unto You, and I turn my face towards You, and I totally rely on You, in hope and fear of You. Verily there is no refuge nor safe haven from You except with You. I believe in Your Book which You have revealed and in Your Prophet whom You have sent.",
     sumber: "HR. Al-Bukhari (6313) dan Muslim (2710). Hisnul Muslim bab 28.",
     catatan_verifikasi: "Terjemahan Indonesia belum tersedia dari sumber yang diperiksa.",
+  },
+];
+
+// Doa dari Al-Qur'an. Hanya nomor surah dan ayat yang disimpan di sini.
+// Teks Arab dan terjemahan Indonesia (Kemenag) diambil dari api.alquran.cloud saat halaman dibuka.
+// PERLU VERIFIKASI: nomor surah dan ayat dicek sekali terhadap mushaf. Jika tidak cocok, tampilannya akan menunjukkan ayat lain.
+export interface DoaQuran {
+  id: string;
+  kategori: KategoriDoa;
+  judul: string;
+  referensi: { surah: number; ayat: number }[];
+  sumber: string;
+}
+
+export const DOA_QURAN: DoaQuran[] = [
+  {
+    id: "quran-orang-tua-rahmat",
+    kategori: "orang_tua",
+    judul: "Doa untuk kedua orang tua",
+    referensi: [{ surah: 17, ayat: 24 }],
+    sumber: "QS. Al-Isra: 24",
+  },
+  {
+    id: "quran-orang-tua-ampunan",
+    kategori: "orang_tua",
+    judul: "Doa memohon ampunan untuk diri dan kedua orang tua",
+    referensi: [{ surah: 71, ayat: 28 }],
+    sumber: "QS. Nuh: 28",
+  },
+  {
+    id: "quran-orang-tua-ibrahim",
+    kategori: "orang_tua",
+    judul: "Doa Nabi Ibrahim untuk orang tua dan orang beriman",
+    referensi: [{ surah: 14, ayat: 41 }],
+    sumber: "QS. Ibrahim: 41",
+  },
+  {
+    id: "quran-rezeki",
+    kategori: "rezeki",
+    judul: "Doa Nabi Musa memohon kebaikan (rezeki)",
+    referensi: [{ surah: 28, ayat: 24 }],
+    sumber: "QS. Al-Qasas: 24",
+  },
+  {
+    id: "quran-perlindungan-setan",
+    kategori: "perlindungan",
+    judul: "Memohon perlindungan dari bisikan setan",
+    referensi: [
+      { surah: 23, ayat: 97 },
+      { surah: 23, ayat: 98 },
+    ],
+    sumber: "QS. Al-Mu'minun: 97-98",
   },
 ];

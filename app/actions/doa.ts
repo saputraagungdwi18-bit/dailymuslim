@@ -1,12 +1,12 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { DOA } from "@/lib/data/doa";
+import { DOA, DOA_QURAN } from "@/lib/data/doa";
 
 type Result = { ok: true } | { ok: false; error: string };
 
 export async function setFavoriteDoa(doaKey: string, favorit: boolean): Promise<Result> {
-  if (!DOA.some((d) => d.id === doaKey)) return { ok: false, error: "Doa tidak dikenal." };
+  if (!DOA.some((d) => d.id === doaKey) && !DOA_QURAN.some((d) => d.id === doaKey)) return { ok: false, error: "Doa tidak dikenal." };
 
   const supabase = await createClient();
   if (!supabase) return { ok: false, error: "Supabase belum dikonfigurasi." };

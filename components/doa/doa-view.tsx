@@ -5,7 +5,8 @@ import { Search, Star } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState, ErrorCard, LoadingCard } from "@/components/page-states";
 import { loadFavoriteDoa, setFavoriteDoa } from "@/app/actions/doa";
-import { DOA, KATEGORI_DOA, type Doa, type KategoriDoa } from "@/lib/data/doa";
+import { DOA, DOA_QURAN, KATEGORI_DOA, type Doa, type DoaQuran, type KategoriDoa } from "@/lib/data/doa";
+import { QuranDoaCard } from "@/components/doa/quran-doa-card";
 import { cn } from "@/lib/utils";
 import { BookOpen } from "lucide-react";
 
@@ -34,6 +35,11 @@ export function DoaView({ loggedIn }: { loggedIn: boolean }) {
     return DOA.filter((d) => d.kategori === kategori).filter(
       (d) => !k || d.arti_en.toLowerCase().includes(k) || d.transliterasi.toLowerCase().includes(k) || d.teks_arab.includes(q.trim())
     );
+  }, [kategori, q]);
+
+  const daftarQuran = useMemo(() => {
+    const k = q.trim().toLowerCase();
+    return DOA_QURAN.filter((d) => d.kategori === kategori).filter((d) => !k || d.judul.toLowerCase().includes(k));
   }, [kategori, q]);
 
   async function toggle(d: Doa) {
@@ -102,12 +108,18 @@ export function DoaView({ loggedIn }: { loggedIn: boolean }) {
             <EmptyState icon={BookOpen} title="Belum tersedia" description="Doa untuk kategori ini belum diambil dari sumber yang diperiksa." />
           </CardContent>
         </Card>
-      ) : daftar.length === 0 ? (
+      ) : daftar.length === 0 && daftarQuran.length === 0 ? (
         <EmptyState title="Doa tidak ditemukan" description="Coba kata lain." />
       ) : favorit === null && loggedIn && !error ? (
         <LoadingCard title="Memuat favorit…" />
       ) : (
-        daftar.map((d) => (
+        <>
+        {daftarQuran.map((d: DoaQuran) => (
+          <QuranDoaCard key={d.id} doa={d}>
+            <FavoriteButton id={d.id} favorit={favorit} onToggle={() => toggle({ id: d.id } as Doa)} />
+          </QuranDoaCard>
+        ))}
+        {daftar.map((d) => (
           <Card key={d.id}>
             <CardContent className="space-y-4 p-5">
               <div className="flex items-start justify-between gap-3">
@@ -138,8 +150,24 @@ export function DoaView({ loggedIn }: { loggedIn: boolean }) {
               )}
             </CardContent>
           </Card>
-        ))
+        ))}
+        </>
       )}
     </div>
+  );
+}
+
+function FavoriteButton({ id, favorit, onToggle }: { id: string; favorit: Set<string> | null; onToggle: () => void }) {
+  const on = !!favorit?.has(id);
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-pressed={on}
+      aria-label={on ? "Hapus dari favorit" : "Tambah ke favorit"}
+      className="shrink-0 rounded-xl p-2 hover:bg-muted"
+    >
+      <Star className={cn("size-5", on ? "fill-accent text-accent" : "text-muted-foreground")} />
+    </button>
   );
 }
